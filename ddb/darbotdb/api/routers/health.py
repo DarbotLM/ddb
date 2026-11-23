@@ -1,15 +1,36 @@
-from fastapi import APIRouter, Depends
-from arango import ArangoClient
+import socket
+from pathlib import Path
+from urllib.parse import urlparse
+
+from fastapi import APIRouter
 from darbotdb.config import settings
 
 router = APIRouter()
 
-def get_db():
-    client = ArangoClient(hosts=settings.DDB_HOSTS)
-    return client.db(settings.DDB_DATABASE, username=settings.DDB_USERNAME, password=settings.DDB_PASSWORD)
+def graph_engine_reachable() -> bool:
+    target = urlparse(settings.DDB_HOSTS)
+    host = target.hostname or "127.0.0.1"
+    port = target.port or 8529
+    try:
+        with socket.create_connection((host, port), timeout=0.5):
+            return True
+    except OSError:
+        return False
 
 @router.get("/")
-def health(db = Depends(get_db)):
-    # simple round trip: list collections
-    _ = db.collections()
-    return {"ok": db.name}
+def health():
+    root = Path(settings.MICRO_DATA_ROOT)
+    databases = list(root.rglob("*.ddb")) if root.exists() else []
+    reachable = graph_engine_reachable()
+    return {
+        "ok": True,
+        "api": "darbotdb",
+        "runtime": "windows-native-python",
+        "micro_databases": len(databases),
+        "graph_engine": {
+            "reachable": reachable,
+            "host": settings.DDB_HOSTS,
+            "database": settings.DDB_DATABASE,
+        },
+        "status": "healthy" if reachable else "degraded",
+    }

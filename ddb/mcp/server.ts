@@ -14,11 +14,22 @@ import { z } from "zod";
 
 const DDB_API = process.env.DDB_API_URL || process.env.DDB_URL || "http://localhost:8080";
 const server = new McpServer({ name: "DarbotDB MCP Server", version: "0.4.0" });
+let apiRequests = 0;
+let apiErrors = 0;
 
 async function ddbFetch(endpoint: string, options?: RequestInit) {
+  apiRequests += 1;
   const url = `${DDB_API}${endpoint}`;
-  const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...options });
-  return res.json();
+  try {
+    const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...options });
+    if (!res.ok) {
+      apiErrors += 1;
+    }
+    return res.json();
+  } catch (error) {
+    apiErrors += 1;
+    throw error;
+  }
 }
 
 // ─── Reusable AG-UI Schemas ─────────────────────────────────────────────────
@@ -849,6 +860,40 @@ if (useStdio) {
   const expressApp = express();
   expressApp.use(cors());
   expressApp.use(express.json());
+  expressApp.get("/health", async (_req, res) => {
+    try {
+      const result = await ddbFetch("/health/");
+      res.status(200).json({
+        ok: true,
+        service: "ddb-mcp",
+        api: result,
+        apiUrl: DDB_API,
+      });
+    } catch (error) {
+      res.status(503).json({
+        ok: false,
+        service: "ddb-mcp",
+        apiUrl: DDB_API,
+        error: String(error),
+      });
+    }
+  });
+  expressApp.get("/metrics", (_req, res) => {
+    const node = (process.env.COMPUTERNAME || "unknown").toLowerCase();
+    const labels = `node="${node}",service="ddb-mcp",runtime="windows-native-node"`;
+    res.type("text/plain; version=0.0.4").send([
+      "# HELP ddb_mcp_up DDB MCP process is running.",
+      "# TYPE ddb_mcp_up gauge",
+      `ddb_mcp_up{${labels}} 1`,
+      "# HELP ddb_mcp_requests_total DDB MCP API requests.",
+      "# TYPE ddb_mcp_requests_total counter",
+      `ddb_mcp_requests_total{${labels}} ${apiRequests}`,
+      "# HELP ddb_mcp_request_errors_total DDB MCP API request errors.",
+      "# TYPE ddb_mcp_request_errors_total counter",
+      `ddb_mcp_request_errors_total{${labels}} ${apiErrors}`,
+      "",
+    ].join("\n"));
+  });
   expressApp.post("/mcp", async (req, res) => {
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on("close", () => transport.close());

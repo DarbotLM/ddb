@@ -70,6 +70,26 @@ Start darbotdb in a Docker container (with Arm64 support):
 
 Then point your browser to `http://127.0.0.1:8008/`.
 
+### Windows native DDB API and MCP
+
+Install the Python DDB API, local SQLite micro databases, schema registry, and
+Node MCP adapter on Windows:
+
+```powershell
+powershell -File .\deploy\Install-DDB-Windows.ps1 -Start
+```
+
+The Windows defaults are:
+
+- DDB API: `http://127.0.0.1:8530`
+- MCP transport: `http://127.0.0.1:3001/mcp`
+- Micro DB data: `C:\Users\darbot\.local\darbot\ddb\data`
+
+`GET /health/` reports `graph_engine.reachable` separately from local API and
+SQLite availability. `GET /metrics` exposes real API request, micro database,
+and graph-engine reachability metrics without presenting a remote engine as a
+local process.
+
 ### Upstream Resources
 
 darbotdb is based on ArangoDB. For comprehensive documentation and learning resources on ArangoDB:
