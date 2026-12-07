@@ -1,4 +1,5 @@
 import os
+import platform
 import socket
 import time
 from pathlib import Path
@@ -12,6 +13,7 @@ from darbotdb.api.routers import health, aql, collections
 from darbotdb.api.routers import micro, cards_router, memory, graph_router, triad_router
 from darbotdb.api.routers import agui_router, manifests, scene, sessions, txt2kg_router
 from darbotdb.api.routers import graph3d_router
+from darbotdb.api.routers import knowledge
 
 app = FastAPI(title="DarbotDB API", version="0.6.0")
 started_at = time.monotonic()
@@ -50,6 +52,7 @@ app.include_router(scene.router, prefix="/v1/scenes", tags=["scenes"])
 
 # 3D knowledge graph
 app.include_router(graph3d_router.router, prefix="/v1/3dkg", tags=["3dkg"])
+app.include_router(knowledge.router, prefix="/v1/knowledge", tags=["canonical-memory"])
 
 # AG-UI protocol (SSE streaming agent sessions)
 app.include_router(agui_router.router, prefix="/v1/agui", tags=["agui"])
@@ -74,7 +77,7 @@ def metrics() -> PlainTextResponse:
     databases = list(root.rglob("*.ddb")) if root.exists() else []
     database_bytes = sum(path.stat().st_size for path in databases if path.exists())
     node = (os.environ.get("COMPUTERNAME") or socket.gethostname()).lower()
-    labels = f'node="{node}",service="darbotdb-api",runtime="windows-native-python"'
+    labels = f'node="{node}",service="darbotdb-api",runtime="{platform.system().lower()}-native-python"'
     payload = "\n".join(
         [
             "# HELP ddb_api_up DDB API process is running.",

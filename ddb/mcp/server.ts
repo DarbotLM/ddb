@@ -901,5 +901,6 @@ if (useStdio) {
     await transport.handleRequest(req, res, req.body);
   });
   const port = parseInt(process.env.MCP_PORT || "3001");
-  expressApp.listen(port, () => console.log(`DDB MCP server listening on http://localhost:${port}/mcp`));
+  const host = process.env.MCP_HOST || "0.0.0.0";
+  expressApp.listen(port, host, () => console.log(`DDB MCP server listening on http://${host}:${port}/mcp`));
 }

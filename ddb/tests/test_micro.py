@@ -9,6 +9,8 @@ import pytest_asyncio
 from micro.engine import MicroDB
 from micro.manager import MicroDBManager
 from micro.schema import SCHEMA_VERSION
+from micro.knowledge import KnowledgeStore, RevisionConflict
+import sqlite3
 
 
 @pytest_asyncio.fixture
@@ -24,6 +26,72 @@ def manager(tmp_path: Path):
 
 
 # -- schema ------------------------------------------------------------------
+
+def test_canonical_graph_revision_and_atomic_projections(tmp_path):
+    store = KnowledgeStore(tmp_path)
+    graph = {"name": "g", "nodes": [{"id": "a", "name": "Alpha", "scope": "repository:example/one",
+                                    "position": {"x": 1, "y": 2, "z": 3}, "properties": {"source": "retained"}}],
+             "edges": [], "clusters": [], "metadata": {"retained": True}}
+    revision = store.write("g", graph, None)
+    assert KnowledgeStore(tmp_path).read("g") == (revision, graph)
+    with pytest.raises(RevisionConflict):
+        store.write("g", {**graph, "nodes": []}, None)
+    assert store.read("g")[1] == graph
+    with sqlite3.connect(tmp_path / "g.ddb") as db:
+        assert db.execute("SELECT id,zone FROM cards").fetchone() == ("a", "repository:example/one")
+        assert db.execute("SELECT x,y,z FROM node_positions").fetchone() == (1, 2, 3)
+    with pytest.raises(ValueError):
+        store.write("../escape", graph, None)
+    revision2 = store.write("g", {**graph, "nodes": []}, revision)
+    assert revision2 != revision
+    with sqlite3.connect(tmp_path / "g.ddb") as db:
+        assert db.execute("SELECT COUNT(*) FROM cards").fetchone()[0] == 0
+        assert db.execute("SELECT COUNT(*) FROM node_positions").fetchone()[0] == 0
+    store.write("g", None, revision2)
+    assert store.list() == []
+
+
+def test_canonical_layout_preserves_other_scopes_and_provenance(tmp_path):
+    store = KnowledgeStore(tmp_path)
+    graph = {"name": "g", "nodes": [
+        {"id": "a", "name": "A", "scope": "repository:example/one", "source": "source:a"},
+        {"id": "b", "name": "B", "scope": "repository:example/one", "source": "source:b"},
+        {"id": "c", "name": "C", "scope": "repository:example/two", "position": {"x": 9, "y": 8, "z": 7}}],
+        "edges": [{"id": "e", "sourceId": "a", "targetId": "b", "type": "depends_on", "fact": "A needs B"}]}
+    revision = store.write("g", graph, None)
+    new_revision, laid_out = store.layout("g", "repository:example/one", revision)
+    assert laid_out["nodes"][0]["position"] != laid_out["nodes"][1]["position"]
+    assert laid_out["nodes"][0]["source"] == "source:a"
+    assert laid_out["nodes"][2] == graph["nodes"][2]
+    assert laid_out["edges"] == graph["edges"]
+    assert KnowledgeStore(tmp_path).read("g")[0] == new_revision
+    with pytest.raises(RevisionConflict):
+        store.layout("g", "repository:example/one", revision)
+
+
+@pytest.mark.asyncio
+async def test_canonical_http_auth_and_preconditions(tmp_path, monkeypatch):
+    import httpx
+    from fastapi import FastAPI
+    from darbotdb.api.routers import knowledge
+    monkeypatch.setenv("DDB_MEMORY_TOKEN", "test-only-credential")
+    monkeypatch.setattr(knowledge.settings, "MICRO_DATA_ROOT", str(tmp_path))
+    app = FastAPI()
+    app.include_router(knowledge.router, prefix="/v1/knowledge")
+    transport = httpx.ASGITransport(app=app, client=("127.0.0.1", 1234))
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        assert (await client.get("/v1/knowledge")).status_code == 401
+        client.headers["Authorization"] = "Bearer test-only-credential"
+        graph = {"name": "g", "nodes": [], "edges": []}
+        assert (await client.put("/v1/knowledge/g", json=graph)).status_code == 428
+        assert (await client.put("/v1/knowledge/g", json=graph, headers={"If-None-Match": "*"})).status_code == 200
+        response = await client.get("/v1/knowledge/g")
+        assert response.json() == graph
+        assert response.headers["etag"]
+        assert (await client.put("/v1/knowledge/g", json=graph, headers={"If-None-Match": "*"})).status_code == 412
+        assert (await client.get("/v1/knowledge", headers={"Origin": "https://example.org"})).status_code == 403
+        monkeypatch.delenv("DDB_MEMORY_TOKEN")
+        assert (await client.get("/v1/knowledge")).status_code == 503
 
 @pytest.mark.asyncio
 async def test_create_micro_db(tmp_path: Path):

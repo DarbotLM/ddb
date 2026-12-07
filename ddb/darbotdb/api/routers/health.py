@@ -1,4 +1,5 @@
 import socket
+import platform
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -25,7 +26,7 @@ def health():
     return {
         "ok": True,
         "api": "darbotdb",
-        "runtime": "windows-native-python",
+        "runtime": f"{platform.system().lower()}-native-python",
         "micro_databases": len(databases),
         "graph_engine": {
             "reachable": reachable,
