@@ -73,17 +73,21 @@ Then point your browser to `http://127.0.0.1:8008/`.
 ### Windows native DDB API and MCP
 
 Install the Python DDB API, local SQLite micro databases, schema registry, and
-Node MCP adapter on Windows:
+Node MCP adapter into `%LOCALAPPDATA%\DarbotLabs\DDB`:
 
 ```powershell
-powershell -File .\deploy\Install-DDB-Windows.ps1 -Start
+.\install.cmd
 ```
+
+Pass `-Start` to launch the API and MCP processes after installation, or
+`-InstallRoot <path>` to select another destination. The root launcher delegates
+to `scripts\Install-DDB.ps1` and the existing Windows deployment scripts.
 
 The Windows defaults are:
 
 - DDB API: `http://127.0.0.1:8530`
 - MCP transport: `http://127.0.0.1:3001/mcp`
-- Micro DB data: `C:\Users\darbot\.local\darbot\ddb\data`
+- Micro DB data: `%LOCALAPPDATA%\DarbotLabs\DDB\data`
 
 `GET /health/` reports `graph_engine.reachable` separately from local API and
 SQLite availability. `GET /metrics` exposes real API request, micro database,
