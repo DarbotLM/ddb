@@ -1,7 +1,7 @@
 {
   "$schema": "https://darbotlabs.com/schemas/ddb/schema_registry.schema.json",
   "registryName": "ddb_reference_schema_registry",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Reference schema registry for DDB semantic alignment, Dataverse knowledge graphs, AC3 adaptive agent cards, and deployable DDB manifests.",
   "schemas": [
     {
@@ -21,6 +21,15 @@
       "kind": "adaptive-agent-card",
       "deployable": true,
       "description": "Adaptive Card 3.0-style YAML contract for adaptive agents, workflows, tools, connectors, and DDB metadata."
+    },
+    {
+      "id": "ddb_lancedb_schema",
+      "title": "DDB LanceDB Catalog",
+      "schemaPath": "lancedb_schema.schema.json",
+      "referencePath": "lancedb_schema.json",
+      "kind": "lancedb",
+      "deployable": true,
+      "description": "All canonical DDB tables, source documents, chunks and typed vector embeddings."
     }
   ],
   "referenceDdbs": [
@@ -41,7 +50,12 @@
       "manifestPath": "reference_ddbs/ddb_integration_index.json",
       "kind": "integration-index",
       "deployable": true
+    },
+    {
+      "id": "ddb_lancedb",
+      "manifestPath": "reference_ddbs/ddb_lancedb.json",
+      "kind": "lancedb",
+      "deployable": true
     }
   ]
 }
-

@@ -28,8 +28,14 @@
       "backend": "sqlite-ddb",
       "indexType": "session",
       "pathPattern": "session->card->triple->metadata"
+    },
+    {
+      "id": "lancedb-vector-index",
+      "backend": "lancedb",
+      "indexType": "vector",
+      "pathPattern": "document->chunk->embedding->entity",
+      "schemaPath": "../lancedb_schema.json"
     }
   ],
   "deployableFromInstaller": true
 }
-

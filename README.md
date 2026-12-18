@@ -19,6 +19,7 @@ DDB ships first-party schema resources in [`ddb/schemas`](ddb/schemas):
 
 - **`kg_dv_schema`** — Dataverse-aligned knowledge graph metadata for entities, relationships, adaptive cards, agent configs, and integration indexes.
 - **`ac3_adaptive_agent_card`** — Adaptive Card 3.0-style YAML contract for adaptive agent cards with DDB metadata, workflow state, memory zones, tools, and connectors.
+- **`ddb_lancedb_schema`** — Complete 13-table LanceDB reference catalog, preserving all ten canonical DDB tables and adding documents, chunks, and configurable vector embeddings. Includes Arrow schemas, scalar/full-text/vector indexes, and a non-destructive installer. See [LanceDB setup](ddb/schemas/README.md#lancedb-reference-catalog).
 
 These schemas keep Dataverse storage, SQLite `.ddb` micro DBs, MCP tools, and adaptive cards aligned around stable names and professional presentation-ready path patterns.
 

@@ -1,0 +1,30 @@
+{
+  "manifestName": "ddb_lancedb",
+  "version": "1.0.0",
+  "kind": "lancedb",
+  "description": "Deployable LanceDB reference catalog with explicit Arrow schemas and precomputed embeddings.",
+  "schemaPath": "../lancedb_schema.schema.json",
+  "catalogPath": "../lancedb_schema.json",
+  "tables": [
+    "ddb_kgentity",
+    "ddb_kgrelationship",
+    "ddb_adaptivecard",
+    "ddb_agentconfig",
+    "ddb_memoryzone",
+    "ddb_session",
+    "ddb_manifest",
+    "ddb_connector",
+    "ddb_workflow",
+    "ddb_integrationindex",
+    "ddb_document",
+    "ddb_chunk",
+    "ddb_embedding"
+  ],
+  "installer": "python scripts/install-ddb-lancedb.py --path <database-directory> --dimensions <model-dimensions> --model <model-id>",
+  "pathPatterns": [
+    "entity->embedding->nearest-entity",
+    "document->chunk->embedding",
+    "agent->session->adaptive-card->memory-zone"
+  ],
+  "indexPolicy": "Create tables first; build indexes after ingestion. IVF_FLAT waits for at least 256 non-null vectors. Exact vector search works without an ANN index."
+}

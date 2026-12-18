@@ -31,6 +31,15 @@ def validate_json_schema() -> None:
     jsonschema.Draft202012Validator.check_schema(ac3_contract)
     jsonschema.validate(kg_reference, kg_contract)
 
+    sys.path.insert(0, str(ROOT / "ddb"))
+    from schemas.lancedb import load_catalog, validate_catalog
+
+    catalog = load_catalog()
+    validate_catalog(catalog)
+    reference = load_json(SCHEMA_DIR / "reference_ddbs" / "ddb_lancedb.json")
+    if reference["tables"] != [table["name"] for table in catalog["tables"]]:
+        raise ValueError("LanceDB manifest tables do not match the catalog")
+
 
 def validate_registry() -> None:
     registry = load_json(SCHEMA_DIR / "schema_registry.json")

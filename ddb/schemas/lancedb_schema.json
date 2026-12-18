@@ -1,0 +1,1443 @@
+{
+  "$schema": "./lancedb_schema.schema.json",
+  "schemaName": "ddb_lancedb_schema",
+  "version": "1.0.0",
+  "description": "Complete DDB reference catalog: all ten canonical knowledge graph tables plus documents, chunks and semantic embeddings.",
+  "vectorProfiles": {
+    "semantic": {
+      "dimensions": 384,
+      "model": "caller-supplied",
+      "metric": "cosine"
+    }
+  },
+  "constraintPolicy": "Arrow enforces types, nullability and fixed vector width. Primary/alternate key uniqueness, foreign keys, JSON text validity, confidence ranges, max lengths, owner references and matching model identity are application responsibilities. LanceDB indexes are not SQL constraints. Dataverse Decimal projects to float64; exact decimal arithmetic is not guaranteed.",
+  "tables": [
+    {
+      "name": "ddb_kgentity",
+      "description": "Canonical entity node for DDB knowledge graphs.",
+      "sourceTable": "ddb_kgentity",
+      "primaryKey": "ddb_kgentityid",
+      "fields": [
+        {
+          "name": "ddb_kgentityid",
+          "type": "string",
+          "nullable": false,
+          "description": "Knowledge Graph Entity",
+          "sourceType": "Uniqueidentifier"
+        },
+        {
+          "name": "ddb_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Name",
+          "sourceType": "String",
+          "maxLength": 300
+        },
+        {
+          "name": "ddb_entitykey",
+          "type": "string",
+          "nullable": false,
+          "description": "Entity Key",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_entitytype",
+          "type": "string",
+          "nullable": true,
+          "description": "Entity Type",
+          "sourceType": "String",
+          "maxLength": 100
+        },
+        {
+          "name": "ddb_description",
+          "type": "string",
+          "nullable": true,
+          "description": "Description",
+          "sourceType": "Memo",
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_aliasesjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Aliases JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_zone",
+          "type": "string",
+          "nullable": true,
+          "description": "Memory Zone",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_confidence",
+          "type": "float64",
+          "nullable": true,
+          "description": "Confidence",
+          "sourceType": "Decimal",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "name": "ddb_sensitivitylabel",
+          "type": "string",
+          "nullable": true,
+          "description": "Sensitivity Label",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_semanticattributesjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Semantic Attributes JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_provenancejson",
+          "type": "string",
+          "nullable": true,
+          "description": "Provenance JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_lineagejson",
+          "type": "string",
+          "nullable": true,
+          "description": "Lineage JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_lastobservedon",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Last Observed On",
+          "sourceType": "DateTime"
+        },
+        {
+          "name": "ddb_embeddingmodel",
+          "type": "string",
+          "nullable": true,
+          "description": "Embedding Model",
+          "sourceType": "String",
+          "maxLength": 300
+        },
+        {
+          "name": "ddb_vectorref",
+          "type": "string",
+          "nullable": true,
+          "description": "Vector Reference",
+          "sourceType": "String",
+          "maxLength": 500
+        },
+        {
+          "name": "ddb_sourcejson",
+          "type": "string",
+          "nullable": true,
+          "description": "Source JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        }
+      ],
+      "indexes": [
+        {
+          "column": "ddb_kgentityid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_name",
+          "type": "FTS"
+        }
+      ]
+    },
+    {
+      "name": "ddb_kgrelationship",
+      "description": "Relationship edge between two knowledge graph entities or cards.",
+      "sourceTable": "ddb_kgrelationship",
+      "primaryKey": "ddb_kgrelationshipid",
+      "fields": [
+        {
+          "name": "ddb_kgrelationshipid",
+          "type": "string",
+          "nullable": false,
+          "description": "Knowledge Graph Relationship",
+          "sourceType": "Uniqueidentifier"
+        },
+        {
+          "name": "ddb_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Name",
+          "sourceType": "String",
+          "maxLength": 300
+        },
+        {
+          "name": "ddb_relationshipkey",
+          "type": "string",
+          "nullable": false,
+          "description": "Relationship Key",
+          "sourceType": "String",
+          "maxLength": 300
+        },
+        {
+          "name": "ddb_relationshiptype",
+          "type": "int32",
+          "nullable": false,
+          "description": "Relationship Type",
+          "sourceType": "Picklist"
+        },
+        {
+          "name": "ddb_predicate",
+          "type": "string",
+          "nullable": true,
+          "description": "Predicate",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_sourceentityid",
+          "type": "string",
+          "nullable": false,
+          "description": "Source Entity",
+          "sourceType": "Lookup",
+          "references": {
+            "table": "ddb_kgentity",
+            "field": "ddb_kgentityid"
+          }
+        },
+        {
+          "name": "ddb_targetentityid",
+          "type": "string",
+          "nullable": false,
+          "description": "Target Entity",
+          "sourceType": "Lookup",
+          "references": {
+            "table": "ddb_kgentity",
+            "field": "ddb_kgentityid"
+          }
+        },
+        {
+          "name": "ddb_weight",
+          "type": "float64",
+          "nullable": true,
+          "description": "Weight",
+          "sourceType": "Decimal"
+        },
+        {
+          "name": "ddb_confidence",
+          "type": "float64",
+          "nullable": true,
+          "description": "Confidence",
+          "sourceType": "Decimal",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "name": "ddb_validfrom",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Valid From",
+          "sourceType": "DateTime"
+        },
+        {
+          "name": "ddb_validto",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "Valid To",
+          "sourceType": "DateTime"
+        },
+        {
+          "name": "ddb_semanticsjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Semantics JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_provenancejson",
+          "type": "string",
+          "nullable": true,
+          "description": "Provenance JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_lineagejson",
+          "type": "string",
+          "nullable": true,
+          "description": "Lineage JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_evidencejson",
+          "type": "string",
+          "nullable": true,
+          "description": "Evidence JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        }
+      ],
+      "indexes": [
+        {
+          "column": "ddb_kgrelationshipid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_name",
+          "type": "FTS"
+        },
+        {
+          "column": "ddb_sourceentityid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_targetentityid",
+          "type": "BTREE"
+        }
+      ]
+    },
+    {
+      "name": "ddb_adaptivecard",
+      "description": "DDB adaptive card payload and metadata for agent and human views.",
+      "sourceTable": "ddb_adaptivecard",
+      "primaryKey": "ddb_adaptivecardid",
+      "fields": [
+        {
+          "name": "ddb_adaptivecardid",
+          "type": "string",
+          "nullable": false,
+          "description": "Adaptive Card",
+          "sourceType": "Uniqueidentifier"
+        },
+        {
+          "name": "ddb_title",
+          "type": "string",
+          "nullable": false,
+          "description": "Title",
+          "sourceType": "String",
+          "maxLength": 300
+        },
+        {
+          "name": "ddb_cardkey",
+          "type": "string",
+          "nullable": false,
+          "description": "Card Key",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_cardtype",
+          "type": "int32",
+          "nullable": false,
+          "description": "Card Type",
+          "sourceType": "Picklist"
+        },
+        {
+          "name": "ddb_zone",
+          "type": "string",
+          "nullable": true,
+          "description": "Zone",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_agentid",
+          "type": "string",
+          "nullable": true,
+          "description": "Agent ID",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_confidence",
+          "type": "float64",
+          "nullable": true,
+          "description": "Confidence",
+          "sourceType": "Decimal",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "name": "ddb_sensitivitylabel",
+          "type": "string",
+          "nullable": true,
+          "description": "Sensitivity Label",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_cardjson",
+          "type": "string",
+          "nullable": false,
+          "description": "Card JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_contentmarkdown",
+          "type": "string",
+          "nullable": true,
+          "description": "Content Markdown",
+          "sourceType": "Memo",
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_semanticattributesjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Semantic Attributes JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_relatableentitiesjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Relatable Entities JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_provenancejson",
+          "type": "string",
+          "nullable": true,
+          "description": "Provenance JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_lineagejson",
+          "type": "string",
+          "nullable": true,
+          "description": "Lineage JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_hash",
+          "type": "string",
+          "nullable": true,
+          "description": "Hash",
+          "sourceType": "String",
+          "maxLength": 128
+        }
+      ],
+      "indexes": [
+        {
+          "column": "ddb_adaptivecardid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_title",
+          "type": "FTS"
+        }
+      ]
+    },
+    {
+      "name": "ddb_agentconfig",
+      "description": "Graph-addressable agent configuration, scope, tools, connectors, and policies.",
+      "sourceTable": "ddb_agentconfig",
+      "primaryKey": "ddb_agentconfigid",
+      "fields": [
+        {
+          "name": "ddb_agentconfigid",
+          "type": "string",
+          "nullable": false,
+          "description": "Agent Config",
+          "sourceType": "Uniqueidentifier"
+        },
+        {
+          "name": "ddb_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Name",
+          "sourceType": "String",
+          "maxLength": 300
+        },
+        {
+          "name": "ddb_agentid",
+          "type": "string",
+          "nullable": false,
+          "description": "Agent ID",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_scope",
+          "type": "string",
+          "nullable": false,
+          "description": "Scope",
+          "sourceType": "String",
+          "maxLength": 100
+        },
+        {
+          "name": "ddb_toolsjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Tools JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_connectorsjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Connectors JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_memoryzonesjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Memory Zones JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_policyjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Policy JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_semanticattributesjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Semantic Attributes JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_configyaml",
+          "type": "string",
+          "nullable": true,
+          "description": "Config YAML",
+          "sourceType": "Memo",
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_configjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Config JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        }
+      ],
+      "indexes": [
+        {
+          "column": "ddb_agentconfigid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_name",
+          "type": "FTS"
+        }
+      ]
+    },
+    {
+      "name": "ddb_memoryzone",
+      "description": "Scoped radial data zone for agent, session, workspace, or memory isolation.",
+      "sourceTable": "ddb_memoryzone",
+      "primaryKey": "ddb_memoryzoneid",
+      "fields": [
+        {
+          "name": "ddb_memoryzoneid",
+          "type": "string",
+          "nullable": false,
+          "description": "Memory Zone",
+          "sourceType": "Uniqueidentifier"
+        },
+        {
+          "name": "ddb_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Name",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_scope",
+          "type": "string",
+          "nullable": true,
+          "description": "Scope",
+          "sourceType": "String",
+          "maxLength": 100
+        },
+        {
+          "name": "ddb_description",
+          "type": "string",
+          "nullable": true,
+          "description": "Description",
+          "sourceType": "Memo",
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_metadatajson",
+          "type": "string",
+          "nullable": true,
+          "description": "Metadata JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        }
+      ],
+      "indexes": [
+        {
+          "column": "ddb_memoryzoneid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_name",
+          "type": "FTS"
+        }
+      ]
+    },
+    {
+      "name": "ddb_session",
+      "description": "Portable micro DB or graph-backed session context.",
+      "sourceTable": "ddb_session",
+      "primaryKey": "ddb_sessionid",
+      "fields": [
+        {
+          "name": "ddb_sessionid",
+          "type": "string",
+          "nullable": false,
+          "description": "DDB Session",
+          "sourceType": "Uniqueidentifier"
+        },
+        {
+          "name": "ddb_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Name",
+          "sourceType": "String",
+          "maxLength": 300
+        },
+        {
+          "name": "ddb_sessionkey",
+          "type": "string",
+          "nullable": false,
+          "description": "Session Key",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_agentid",
+          "type": "string",
+          "nullable": true,
+          "description": "Agent ID",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_microdbpath",
+          "type": "string",
+          "nullable": true,
+          "description": "Micro DB Path",
+          "sourceType": "String",
+          "maxLength": 500
+        },
+        {
+          "name": "ddb_sensitivitylabel",
+          "type": "string",
+          "nullable": true,
+          "description": "Sensitivity Label",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_provenancejson",
+          "type": "string",
+          "nullable": true,
+          "description": "Provenance JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_statusjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Status JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        }
+      ],
+      "indexes": [
+        {
+          "column": "ddb_sessionid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_name",
+          "type": "FTS"
+        }
+      ]
+    },
+    {
+      "name": "ddb_manifest",
+      "description": "Declarative graph topology, projection, and 3DKG scene manifest.",
+      "sourceTable": "ddb_manifest",
+      "primaryKey": "ddb_manifestid",
+      "fields": [
+        {
+          "name": "ddb_manifestid",
+          "type": "string",
+          "nullable": false,
+          "description": "Graph Manifest",
+          "sourceType": "Uniqueidentifier"
+        },
+        {
+          "name": "ddb_title",
+          "type": "string",
+          "nullable": false,
+          "description": "Title",
+          "sourceType": "String",
+          "maxLength": 300
+        },
+        {
+          "name": "ddb_manifestkey",
+          "type": "string",
+          "nullable": false,
+          "description": "Manifest Key",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_sourcekind",
+          "type": "string",
+          "nullable": true,
+          "description": "Source Kind",
+          "sourceType": "String",
+          "maxLength": 100
+        },
+        {
+          "name": "ddb_semanticpathsjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Semantic Paths JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_metadatajson",
+          "type": "string",
+          "nullable": true,
+          "description": "Metadata JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_manifestjson",
+          "type": "string",
+          "nullable": false,
+          "description": "Manifest JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        }
+      ],
+      "indexes": [
+        {
+          "column": "ddb_manifestid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_title",
+          "type": "FTS"
+        }
+      ]
+    },
+    {
+      "name": "ddb_connector",
+      "description": "Connector knowledge graph node for APIs, databases, MCP tools, vectors, filesystems, and agent channels.",
+      "sourceTable": "ddb_connector",
+      "primaryKey": "ddb_connectorid",
+      "fields": [
+        {
+          "name": "ddb_connectorid",
+          "type": "string",
+          "nullable": false,
+          "description": "Connector",
+          "sourceType": "Uniqueidentifier"
+        },
+        {
+          "name": "ddb_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Name",
+          "sourceType": "String",
+          "maxLength": 300
+        },
+        {
+          "name": "ddb_connectorkey",
+          "type": "string",
+          "nullable": false,
+          "description": "Connector Key",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_connectortype",
+          "type": "string",
+          "nullable": false,
+          "description": "Connector Type",
+          "sourceType": "String",
+          "maxLength": 100
+        },
+        {
+          "name": "ddb_endpoint",
+          "type": "string",
+          "nullable": true,
+          "description": "Endpoint",
+          "sourceType": "String",
+          "maxLength": 500
+        },
+        {
+          "name": "ddb_capabilitiesjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Capabilities JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_semanticattributesjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Semantic Attributes JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_metadatajson",
+          "type": "string",
+          "nullable": true,
+          "description": "Metadata JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        }
+      ],
+      "indexes": [
+        {
+          "column": "ddb_connectorid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_name",
+          "type": "FTS"
+        }
+      ]
+    },
+    {
+      "name": "ddb_workflow",
+      "description": "Adaptive agent workflow definition and runtime state for DDB graph operations.",
+      "sourceTable": "ddb_workflow",
+      "primaryKey": "ddb_workflowid",
+      "fields": [
+        {
+          "name": "ddb_workflowid",
+          "type": "string",
+          "nullable": false,
+          "description": "Agent Workflow",
+          "sourceType": "Uniqueidentifier"
+        },
+        {
+          "name": "ddb_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Name",
+          "sourceType": "String",
+          "maxLength": 300
+        },
+        {
+          "name": "ddb_workflowkey",
+          "type": "string",
+          "nullable": false,
+          "description": "Workflow Key",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_status",
+          "type": "string",
+          "nullable": true,
+          "description": "Status",
+          "sourceType": "String",
+          "maxLength": 100
+        },
+        {
+          "name": "ddb_inputpattern",
+          "type": "string",
+          "nullable": true,
+          "description": "Input Pattern",
+          "sourceType": "String",
+          "maxLength": 500
+        },
+        {
+          "name": "ddb_outputpattern",
+          "type": "string",
+          "nullable": true,
+          "description": "Output Pattern",
+          "sourceType": "String",
+          "maxLength": 500
+        },
+        {
+          "name": "ddb_provenancejson",
+          "type": "string",
+          "nullable": true,
+          "description": "Provenance JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_definitionyaml",
+          "type": "string",
+          "nullable": true,
+          "description": "Definition YAML",
+          "sourceType": "Memo",
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_definitionjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Definition JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        }
+      ],
+      "indexes": [
+        {
+          "column": "ddb_workflowid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_name",
+          "type": "FTS"
+        }
+      ]
+    },
+    {
+      "name": "ddb_integrationindex",
+      "description": "Index-of-index record for graph, vector, search, session, connector, and manifest integrations.",
+      "sourceTable": "ddb_integrationindex",
+      "primaryKey": "ddb_integrationindexid",
+      "fields": [
+        {
+          "name": "ddb_integrationindexid",
+          "type": "string",
+          "nullable": false,
+          "description": "Integration Index",
+          "sourceType": "Uniqueidentifier"
+        },
+        {
+          "name": "ddb_name",
+          "type": "string",
+          "nullable": false,
+          "description": "Name",
+          "sourceType": "String",
+          "maxLength": 300
+        },
+        {
+          "name": "ddb_backend",
+          "type": "string",
+          "nullable": false,
+          "description": "Backend",
+          "sourceType": "String",
+          "maxLength": 100
+        },
+        {
+          "name": "ddb_indextype",
+          "type": "string",
+          "nullable": false,
+          "description": "Index Type",
+          "sourceType": "String",
+          "maxLength": 100
+        },
+        {
+          "name": "ddb_collection",
+          "type": "string",
+          "nullable": true,
+          "description": "Collection",
+          "sourceType": "String",
+          "maxLength": 200
+        },
+        {
+          "name": "ddb_pathpattern",
+          "type": "string",
+          "nullable": true,
+          "description": "Path Pattern",
+          "sourceType": "String",
+          "maxLength": 500
+        },
+        {
+          "name": "ddb_confidence",
+          "type": "float64",
+          "nullable": true,
+          "description": "Confidence",
+          "sourceType": "Decimal",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "name": "ddb_lineagejson",
+          "type": "string",
+          "nullable": true,
+          "description": "Lineage JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_metadatajson",
+          "type": "string",
+          "nullable": true,
+          "description": "Metadata JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        },
+        {
+          "name": "ddb_indexjson",
+          "type": "string",
+          "nullable": true,
+          "description": "Index JSON",
+          "sourceType": "Memo",
+          "jsonEncoded": true,
+          "maxLength": 1048576
+        }
+      ],
+      "indexes": [
+        {
+          "column": "ddb_integrationindexid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_name",
+          "type": "FTS"
+        }
+      ]
+    },
+    {
+      "name": "ddb_document",
+      "description": "Source documents and external media references for retrieval.",
+      "primaryKey": "ddb_documentid",
+      "fields": [
+        {
+          "name": "ddb_documentid",
+          "type": "string",
+          "nullable": false,
+          "description": "documentid"
+        },
+        {
+          "name": "ddb_title",
+          "type": "string",
+          "nullable": false,
+          "description": "title"
+        },
+        {
+          "name": "ddb_uri",
+          "type": "string",
+          "nullable": false,
+          "description": "uri"
+        },
+        {
+          "name": "ddb_mimetype",
+          "type": "string",
+          "nullable": true,
+          "description": "mimetype"
+        },
+        {
+          "name": "ddb_content",
+          "type": "string",
+          "nullable": true,
+          "description": "content"
+        },
+        {
+          "name": "ddb_hash",
+          "type": "string",
+          "nullable": true,
+          "description": "hash"
+        },
+        {
+          "name": "ddb_sourcecommit",
+          "type": "string",
+          "nullable": true,
+          "description": "sourcecommit"
+        },
+        {
+          "name": "ddb_repositoryid",
+          "type": "string",
+          "nullable": true,
+          "description": "repositoryid"
+        },
+        {
+          "name": "ddb_createdon",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "UTC creation time"
+        },
+        {
+          "name": "ddb_modifiedon",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "modifiedon"
+        },
+        {
+          "name": "ddb_zone",
+          "type": "string",
+          "nullable": true,
+          "description": "zone"
+        },
+        {
+          "name": "ddb_sensitivitylabel",
+          "type": "string",
+          "nullable": true,
+          "description": "sensitivitylabel"
+        },
+        {
+          "name": "ddb_confidence",
+          "type": "float64",
+          "nullable": true,
+          "description": "confidence",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "name": "ddb_provenancejson",
+          "type": "string",
+          "nullable": true,
+          "description": "provenancejson",
+          "jsonEncoded": true
+        },
+        {
+          "name": "ddb_lineagejson",
+          "type": "string",
+          "nullable": true,
+          "description": "lineagejson",
+          "jsonEncoded": true
+        },
+        {
+          "name": "ddb_semanticattributesjson",
+          "type": "string",
+          "nullable": true,
+          "description": "semanticattributesjson",
+          "jsonEncoded": true
+        }
+      ],
+      "indexes": [
+        {
+          "column": "ddb_documentid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_content",
+          "type": "FTS"
+        },
+        {
+          "column": "ddb_repositoryid",
+          "type": "BTREE"
+        }
+      ]
+    },
+    {
+      "name": "ddb_chunk",
+      "description": "Ordered source spans; offsets use Unicode code points and an exclusive end.",
+      "primaryKey": "ddb_chunkid",
+      "fields": [
+        {
+          "name": "ddb_chunkid",
+          "type": "string",
+          "nullable": false,
+          "description": "chunkid"
+        },
+        {
+          "name": "ddb_documentid",
+          "type": "string",
+          "nullable": false,
+          "description": "documentid",
+          "references": {
+            "table": "ddb_document",
+            "field": "ddb_documentid"
+          }
+        },
+        {
+          "name": "ddb_text",
+          "type": "string",
+          "nullable": false,
+          "description": "text"
+        },
+        {
+          "name": "ddb_ordinal",
+          "type": "int64",
+          "nullable": false,
+          "description": "ordinal",
+          "minimum": 0
+        },
+        {
+          "name": "ddb_startoffset",
+          "type": "int64",
+          "nullable": true,
+          "description": "startoffset",
+          "minimum": 0
+        },
+        {
+          "name": "ddb_endoffset",
+          "type": "int64",
+          "nullable": true,
+          "description": "endoffset",
+          "minimum": 0
+        },
+        {
+          "name": "ddb_tokencount",
+          "type": "int64",
+          "nullable": true,
+          "description": "tokencount",
+          "minimum": 0
+        },
+        {
+          "name": "ddb_hash",
+          "type": "string",
+          "nullable": true,
+          "description": "hash"
+        },
+        {
+          "name": "ddb_createdon",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "UTC creation time"
+        },
+        {
+          "name": "ddb_modifiedon",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "modifiedon"
+        },
+        {
+          "name": "ddb_zone",
+          "type": "string",
+          "nullable": true,
+          "description": "zone"
+        },
+        {
+          "name": "ddb_sensitivitylabel",
+          "type": "string",
+          "nullable": true,
+          "description": "sensitivitylabel"
+        },
+        {
+          "name": "ddb_confidence",
+          "type": "float64",
+          "nullable": true,
+          "description": "confidence",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "name": "ddb_provenancejson",
+          "type": "string",
+          "nullable": true,
+          "description": "provenancejson",
+          "jsonEncoded": true
+        },
+        {
+          "name": "ddb_lineagejson",
+          "type": "string",
+          "nullable": true,
+          "description": "lineagejson",
+          "jsonEncoded": true
+        },
+        {
+          "name": "ddb_semanticattributesjson",
+          "type": "string",
+          "nullable": true,
+          "description": "semanticattributesjson",
+          "jsonEncoded": true
+        }
+      ],
+      "indexes": [
+        {
+          "column": "ddb_chunkid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_documentid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_text",
+          "type": "FTS"
+        }
+      ]
+    },
+    {
+      "name": "ddb_embedding",
+      "description": "One model space per catalog; owner table/id links vectors to entities, cards, documents or chunks.",
+      "primaryKey": "ddb_embeddingid",
+      "fields": [
+        {
+          "name": "ddb_embeddingid",
+          "type": "string",
+          "nullable": false,
+          "description": "embeddingid"
+        },
+        {
+          "name": "ddb_ownertable",
+          "type": "string",
+          "nullable": false,
+          "description": "ownertable"
+        },
+        {
+          "name": "ddb_ownerid",
+          "type": "string",
+          "nullable": false,
+          "description": "ownerid"
+        },
+        {
+          "name": "ddb_text",
+          "type": "string",
+          "nullable": false,
+          "description": "text"
+        },
+        {
+          "name": "ddb_model",
+          "type": "string",
+          "nullable": false,
+          "description": "model"
+        },
+        {
+          "name": "ddb_modelrevision",
+          "type": "string",
+          "nullable": true,
+          "description": "modelrevision"
+        },
+        {
+          "name": "ddb_sourcehash",
+          "type": "string",
+          "nullable": true,
+          "description": "sourcehash"
+        },
+        {
+          "name": "ddb_vector",
+          "type": "vector",
+          "nullable": false,
+          "description": "Precomputed finite float32 embedding; must match the catalog model and dimensions.",
+          "vectorProfile": "semantic"
+        },
+        {
+          "name": "ddb_createdon",
+          "type": "timestamp",
+          "nullable": false,
+          "description": "UTC creation time"
+        },
+        {
+          "name": "ddb_modifiedon",
+          "type": "timestamp",
+          "nullable": true,
+          "description": "modifiedon"
+        },
+        {
+          "name": "ddb_zone",
+          "type": "string",
+          "nullable": true,
+          "description": "zone"
+        },
+        {
+          "name": "ddb_sensitivitylabel",
+          "type": "string",
+          "nullable": true,
+          "description": "sensitivitylabel"
+        },
+        {
+          "name": "ddb_confidence",
+          "type": "float64",
+          "nullable": true,
+          "description": "confidence",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "name": "ddb_provenancejson",
+          "type": "string",
+          "nullable": true,
+          "description": "provenancejson",
+          "jsonEncoded": true
+        },
+        {
+          "name": "ddb_lineagejson",
+          "type": "string",
+          "nullable": true,
+          "description": "lineagejson",
+          "jsonEncoded": true
+        },
+        {
+          "name": "ddb_semanticattributesjson",
+          "type": "string",
+          "nullable": true,
+          "description": "semanticattributesjson",
+          "jsonEncoded": true
+        }
+      ],
+      "indexes": [
+        {
+          "column": "ddb_embeddingid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_ownerid",
+          "type": "BTREE"
+        },
+        {
+          "column": "ddb_text",
+          "type": "FTS"
+        },
+        {
+          "column": "ddb_vector",
+          "type": "IVF_FLAT"
+        }
+      ]
+    }
+  ]
+}

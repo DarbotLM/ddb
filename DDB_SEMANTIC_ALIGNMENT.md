@@ -13,6 +13,8 @@ The goal is simple: a fact, card, workflow, connector, or index should be tracea
 | AC3 adaptive agent cards | `ddb/schemas/ac3_adaptive_agent_card.schema.json` | Adaptive Card 3.0-style YAML cards for agents, tools, workflows, and DDB metadata. |
 | AC3 reference card | `ddb/schemas/ac3_adaptive_agent_card.example.yaml` | Professional example card with relatable entities, provenance, lineage, and workflow relations. |
 | Schema registry | `ddb/schemas/schema_registry.json` | Index of packaged schemas and deployable reference DDB manifests. |
+| LanceDB catalog | `ddb/schemas/lancedb_schema.json` | All ten canonical DDB tables plus documents, chunks, and embeddings; explicit types, nullability, model dimensions, references, and indexes. |
+| LanceDB contract/runtime | `ddb/schemas/lancedb_schema.schema.json`, `ddb/schemas/lancedb.py` | Strict catalog validation, Arrow schema generation, creation without overwrites, and deferred index construction. |
 | Reference DDB manifests | `ddb/schemas/reference_ddbs/*.json` | Deployable manifests for KG, SQLite micro DB, and integration-index scenarios. |
 | Installer | `scripts/install-ddb-reference-schemas.py` | Copies packaged schemas and can seed a reference SQLite `.ddb` file. |
 | Validator | `scripts/validate-schemas.py` | Validates schema contracts, registry resources, and deployable reference DDB manifests. |
@@ -33,6 +35,7 @@ DDB records align around these reusable metadata concepts:
 | `ddb_reference_kg.json` | Knowledge graph | Dataverse, DDB graph/document collections, and Qdrant vector stores. |
 | `ddb_agent_memory.json` | SQLite micro DB | `.ddb` files with cards, triples, embeddings, metadata, and FTS5 search. |
 | `ddb_integration_index.json` | Integration index | Dataverse, AC3, MCP, SQLite, graph, vector, and manifest routing. |
+| `ddb_lancedb.json` | LanceDB catalog | Local LanceDB tables with precomputed embeddings and scalar, full-text, and IVF_FLAT vector indexes. |
 
 Install them locally:
 
